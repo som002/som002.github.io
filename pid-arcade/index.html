@@ -1,0 +1,280 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PID Arcade | Interactive Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1218;color:#eef6f7;font:16px/1.5 system-ui}main{max-width:920px;margin:auto;padding:6px 0 16px}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.05em;margin:3px 0;line-height:1.04}h2{margin:0;font-size:1.2rem}.label{color:#9debcc;font-size:.88rem;font-weight:800;letter-spacing:.08em}.muted,p{color:#bacbd3}.intro{margin:8px 0 18px}.tabs,.actions,.presets{display:flex;gap:8px;flex-wrap:wrap}button{background:#192630;color:#f0f8fa;border:1px solid #497081;border-radius:9px;padding:8px 13px;font:inherit;font-weight:650;cursor:pointer}button[aria-pressed=true],#run{background:#9debcc;color:#0c2520;border-color:#9debcc}button:focus-visible,input:focus-visible{outline:3px solid #ffd38c;outline-offset:3px}button:disabled{opacity:.55;cursor:default}.shell{margin-top:12px;background:#121d26;border:1px solid #304a58;border-radius:16px;padding:15px}.top{display:grid;grid-template-columns:1.17fr 1fr;gap:12px}.screen{min-width:0;background:#0c151d;border:1px solid #273d4b;border-radius:12px;padding:10px}.screen canvas{display:block;width:100%;height:auto}.legend{margin:0;display:flex;gap:16px;justify-content:center;font-size:.9rem}.panel{margin-top:14px}.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}.sliders label{display:block}.sliders input{width:100%;accent-color:#9debcc}.sliders output{float:right;color:#9debcc}.score{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.score b{border:1px solid #395363;padding:5px 9px;border-radius:7px}.result{margin:12px 0 0;font-weight:600}.foot{font-size:.9rem;margin-bottom:0}@media(max-width:670px){.top{grid-template-columns:1fr}.sliders{gap:7px}.shell{padding:10px}.tabs button{flex:1}}
+.equation{background:#0c151d;border:1px solid #354d5c;border-radius:12px;margin-top:12px;padding:12px;overflow-wrap:anywhere}.equation p{margin:4px 0}.equation code{color:#9debcc;font-size:1rem}.terms{display:flex;flex-wrap:wrap;gap:6px 14px}.terms span{color:#eef6f7}.run-group{width:min(100%,254px);display:flex;flex-shrink:0}.run-group button{flex:1;min-width:0}.run-group button[hidden]{display:none}.run-group.split #run{border-radius:9px 0 0 9px}.run-group.split #stepNext{border-radius:0 9px 9px 0;border-left:0}.run-group #stepNext{background:#233c49;color:#eef6f7;white-space:nowrap}.loop{margin-top:12px;padding:12px;border:1px solid #355362;border-radius:12px;background:#0c151d}.loop summary{cursor:pointer;color:#9debcc;font-weight:750}.loop-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.loop-node{position:relative;min-width:0;background:#172632;border:1px solid #375765;border-radius:8px;padding:8px 7px;font-size:.83rem}.loop-node:not(:last-child)::after{content:'›';position:absolute;top:15px;right:-8px;z-index:1;color:#ffc879;background:#0c151d;line-height:1}.loop-node b{display:block;color:#9debcc;font-size:.91rem;overflow-wrap:anywhere}.loop-arrow{margin:8px 0 0;padding:6px 8px;border-top:1px dashed #647d8c;color:#cad9dc;font-size:.88rem}@media(max-width:550px){.loop-grid{grid-template-columns:1fr 1fr}.loop-node::after{display:none}}
+body{background:#0a1017}
+main{max-width:1370px;padding:14px 16px 10px}
+h1{font-size:clamp(28px,4vw,40px);margin:1px 0 3px}
+.intro{margin:5px 0 10px}
+.tabs{gap:6px}.tabs button{padding:6px 12px}
+.shell{padding:12px;margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:8px 12px;grid-template-areas:"heading heading" "mission mission" "visual controls" "flow controls" "equation controls";align-items:start}
+#title{grid-area:heading}#mission{grid-area:mission;margin:0}
+.top{grid-area:visual;gap:8px;grid-template-columns:1fr 1fr}
+.screen{padding:8px}.screen canvas{max-height:clamp(112px,24vh,240px);object-fit:contain}.legend{font-size:.82rem}
+.panel{grid-area:controls;margin:0;padding:12px;background:#0c151d;border:1px solid #334f5c;border-radius:12px}
+.panel .sliders{grid-template-columns:1fr;margin:10px 0;gap:5px}.panel label{font-size:.9rem}
+.panel input[type=range]{display:block;margin:1px 0 4px;height:18px}.panel button{padding:6px 9px;font-size:.91rem}
+.panel .run-group{width:100%}.panel .actions{flex-direction:column;align-items:flex-start}.panel .score{gap:5px;margin-top:9px;font-size:.82rem}.panel .score b{padding:3px 6px}.panel .result{margin-top:8px;font-size:.88rem}
+.loop{grid-area:flow;margin:0;padding:8px}.loop-grid{gap:6px;margin-top:6px}.loop-node{padding:5px;font-size:.76rem}.loop-node b{font-size:.85rem}.loop-arrow{margin-top:4px;padding:4px 4px 0;font-size:.81rem}
+.equation{grid-area:equation;margin:0;padding:8px}.equation p{margin:2px 0}.equation small{font-size:.78rem}.terms{gap:3px 12px}.terms span{font-size:.87rem}
+.foot{margin:6px 0 0;font-size:.78rem}
+@media(max-width:880px){.shell{grid-template-columns:minmax(0,1fr) 240px}.loop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.loop-node::after{display:none}}
+@media(max-width:690px){.shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "mission" "visual" "controls" "flow" "equation"}.screen canvas{max-height:none}.panel .sliders{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.panel .actions{flex-direction:row}.panel .run-group{width:min(100%,254px)}.loop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.top{grid-template-columns:1fr}.screen canvas{max-height:140px}}
+.control-map{display:block;width:100%;height:auto;max-height:155px;margin-top:4px;color:#eef6f7}.ctrl{fill:#172b36;stroke:#507781}.sum{fill:#182a36;stroke:#9debcc}.sense{fill:#2a2824;stroke:#ffc879}.ctrl-label,.ctrl-value,.wire-label{font:700 12px system-ui;fill:#eef6f7}.ctrl-value{fill:#9debcc;font:700 12px ui-monospace,monospace}.wire-label{fill:#ffc879;font-size:11px}.forward,.return{fill:none;stroke-width:1.8;stroke:#9debcc}.return{stroke:#ffc879}@keyframes wire{to{stroke-dashoffset:-24}}@media(prefers-reduced-motion:reduce){.control-map.active .return{animation:none}}.term-p{color:#8ee6b6;stroke:#8ee6b6}.term-i{color:#f7c66f;stroke:#f7c66f}.term-d{color:#a7baff;stroke:#a7baff}.term-svg{font:700 11px ui-monospace,monospace}.term-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0}.term-card{border-left:2px solid currentColor;background:#172630;padding:4px 6px;min-width:0}.term-card strong,.term-card span,.term-card code{display:block;overflow-wrap:anywhere;font-size:.77rem}.term-card span{color:#e5eff2}.equation .term-card code{color:inherit;font-size:.76rem}@media(max-width:550px){.term-cards{grid-template-columns:1fr}}.error-chip{fill:#192b37;stroke:#5b8392}.error-title{fill:#b6d0db;font:700 10px system-ui}.error-number{fill:#9debcc;font:750 12px ui-monospace,monospace}.control-map{max-height:165px}.scene-hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}.scene-hud span{display:block;border:1px solid #395261;border-radius:6px;padding:3px 4px;font-size:.75rem;color:#c3d8de;line-height:1.3}.scene-hud b{display:block;font-size:.82rem;color:#9debcc;white-space:normal}.scene-hud .hud-target b{color:#ffc879}.scene-hud .hud-velocity b{color:#a7baff}@media(min-width:691px){.screen:first-child canvas{max-height:clamp(105px,20vh,205px)}}.mode-heading{grid-area:heading;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.hud-toggle{font-size:.88rem;color:#c6d9e2;white-space:nowrap}.hud-toggle input{accent-color:#9debcc;vertical-align:-1px}.scene-hud[hidden]{display:none}.scene-body{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}.scene-stage{position:relative;min-width:0}.scene-stage canvas{display:block;width:100%}.scene-hud{position:absolute;inset:2px 5px auto;display:flex;flex-wrap:wrap;gap:2px 9px;margin:0;padding:3px 4px;pointer-events:none;background:linear-gradient(180deg,#0c151dea,#0c151d00)}.scene-hud span{border:0;background:none;padding:0;font-size:.71rem;white-space:nowrap}.scene-hud b{display:inline;margin-left:4px;font-size:inherit;white-space:nowrap}.scene-key{display:flex;flex-wrap:wrap;align-content:center;gap:4px 10px;color:#c4d8dd;padding:3px;font-size:.75rem}.scene-key>span{display:flex;align-items:center;gap:5px}.scene-key>span[hidden]{display:none}.key-line{width:13px;flex:0 0 13px;border-top:2px solid #9debcc}.key-target{border-top:2px dashed #ffc879}.key-guide{border-top-color:#a7baff}@media(min-width:1100px){.scene-body{grid-template-columns:minmax(0,1fr) 84px}.scene-key{padding-left:4px;border-left:1px solid #2d444f}.scene-hud{inset:2px 3px auto;gap:2px 7px}}.duration-control{display:flex!important;align-items:center;justify-content:space-between;gap:6px;margin:5px 0 8px;font-size:.87rem}.duration-control input{width:4.3rem;background:#142332;color:#eef6f7;border:1px solid #527184;border-radius:6px;padding:3px 5px;font:inherit}.duration-control input:disabled{opacity:.65}.equation summary{font-weight:750;color:#9debcc;cursor:pointer;padding:2px 0}.equation summary span{font-weight:500;color:#b9ccd5}.equation summary:focus-visible{outline:3px solid #ffd38c;outline-offset:3px}.equation-step{margin-top:7px}:root{--signal-position:#9debcc;--signal-target:#ffc879;--signal-velocity:#a7baff;--signal-error:#65dedc;--signal-integral:#e5a9fb;--signal-command:#e3eaf0}.signal-pos,.signal-pos text{color:var(--signal-position);fill:var(--signal-position)}.signal-target,.signal-target text{color:var(--signal-target);fill:var(--signal-target)}.signal-v,.signal-v text{color:var(--signal-velocity);fill:var(--signal-velocity)}.signal-e,.signal-e text{color:var(--signal-error);fill:var(--signal-error)}.signal-u,.signal-u text{color:var(--signal-command);fill:var(--signal-command)}.wire-pos{stroke:var(--signal-position)}.wire-target{stroke:var(--signal-target)}.wire-u{stroke:var(--signal-command)}.term-p{color:var(--signal-error);stroke:var(--signal-error)}.term-i{color:var(--signal-integral);stroke:var(--signal-integral)}.term-d{color:var(--signal-velocity);stroke:var(--signal-velocity)}.error-title,.error-number{fill:var(--signal-error)}.scene-hud #hudActualLabel b,.key-actual{color:var(--signal-position);border-top-color:var(--signal-position)}.scene-hud .hud-target b,.key-target{color:var(--signal-target);border-top-color:var(--signal-target)}.scene-hud .hud-velocity b,.key-guide{color:var(--signal-velocity);border-top-color:var(--signal-velocity)}.signal-key{font-size:.78rem;display:flex;gap:6px 13px;flex-wrap:wrap;margin:5px 0 2px}.signal-key span{white-space:nowrap}#eqError span{font-weight:650}.return{stroke:var(--signal-position)}.scene-hud [hidden],.scene-key [hidden]{display:none!important}.loop{position:relative}.loop summary{padding-right:110px}.zoom-button{position:absolute;top:5px;right:7px;padding:3px 8px;font-size:.77rem;z-index:1}.loop:not([open]) .zoom-button{display:none}.loop-graphic{overflow-x:auto}.zoom-detail{display:none}.loop-graphic.zoomed .control-map{display:none}.loop-graphic.zoomed .zoom-detail{display:block;width:100%;min-width:900px}.zoom-wire{font:700 10px ui-monospace,monospace;fill:#e3eaf0}.zoom-wire .term-i{stroke:none}.zoom-wire .signal-e,.zoom-wire .signal-v,.zoom-wire .signal-pos,.zoom-wire .signal-u,.zoom-wire .signal-target{stroke:none}.chart-live{flex-wrap:wrap;gap:3px 10px;font-size:.78rem}.chart-live b{font-weight:750;white-space:nowrap}.aux-actions{display:flex;gap:7px;flex-wrap:wrap}.aux-actions [hidden]{display:none!important}.scene-stage{container-type:inline-size}.scene-hud .hud-pair{display:inline-flex;align-items:baseline;gap:9px;white-space:nowrap;flex:0 0 auto;line-height:1.35}.scene-hud .hud-pair span{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}.scene-hud .hud-pair b{margin:0;white-space:nowrap}@container(max-width:270px){.scene-hud .hud-pair{gap:6px}.scene-hud .hud-pair span{font-size:.62rem;gap:2px}}@container(max-width:215px){.scene-hud .hud-pair span{font-size:.55rem}}.target-control{color:var(--signal-target)}.target-control input{color:var(--signal-target)}.scene-body{grid-template-columns:minmax(0,1fr) clamp(69px,20%,87px)}.scene-key{align-content:center;justify-content:flex-start;padding-left:5px;border-left:1px solid #2d444f}.scene-key span span{overflow-wrap:anywhere}.scene-hud{inset:2px 3px auto;gap:2px 7px}.scene-body{grid-template-columns:minmax(0,1fr)}.under-graph-key{justify-content:flex-start;gap:4px 10px;margin:3px 0 0}.under-graph-key>span{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}.under-graph-key b{font-variant-numeric:tabular-nums}.under-scene-key{justify-content:flex-start;gap:5px 10px;margin:2px 0;font-size:.78rem;flex-wrap:wrap}.under-scene-key>span{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}.target-control{display:block!important}.target-control>span{display:flex;align-items:center;gap:4px}.target-control output{margin-left:auto;font-weight:750}.target-control input[type=range]{display:block;width:100%;padding:0;border:0;accent-color:var(--signal-target);background:transparent;margin:2px 0 4px}.loop-graphic.zoomed .zoom-detail{min-width:750px;max-height:218px}.tick-trace{display:none}.zoomed .tick-trace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:750px;padding:3px 3px 7px}.trace-cell{min-width:0;border-left:2px solid #436173;padding:3px 7px;background:#14232e}.trace-cell strong,.trace-cell>span,.trace-cell>code{display:block;font-size:.77rem;line-height:1.38;overflow-wrap:anywhere}.trace-cell strong{color:#dbe6eb}.trace-cell>span{color:#bacaD1}.trace-cell>.signal-pos{color:var(--signal-position)}.trace-cell .term-i{stroke:none}.trace-cell .signal-v{color:var(--signal-velocity)}.zoom-wire .pid-math{font-size:9px;font-weight:650;opacity:.96}.limit-text{fill:#c4d9e2;font:650 9px ui-monospace,monospace}.limit-status{fill:var(--signal-position);font:750 9px ui-monospace,monospace}.ctrl.limit-block.is-clipped{stroke:var(--signal-target);stroke-width:1.6}.limit-status.is-clipped{fill:var(--signal-target)}.flow-note{margin:4px 0 0;padding:2px 6px;border-left:2px solid #526d78;color:#c4d9e0;font-size:.78rem;min-height:1.2em}.shell[data-phase="pid"] [data-stage="pid"],.shell[data-phase="actuator"] [data-stage="actuator"],.shell[data-phase="robot"] [data-stage="robot"],.shell[data-phase="sensor"] [data-stage="sensor"]{stroke:#fff0ad!important;stroke-width:3!important}.shell[data-phase="robot"] #simulationScreen{border-color:#fff0ad;box-shadow:inset 0 0 0 1px #fff0ad}.shell:not([data-phase=""]) .flow-note{border-color:#fff0ad;color:#fff0ad}.trace-cell .plant-params{font-size:.74rem;color:#c9d8e1;margin:2px 0}.trace-cell #traceAcceleration{color:#e5f0f8}.plant-calc-box{fill:#132632;stroke:#486e80}.plant-calc-title{fill:#9debcc;font:700 10px system-ui}.plant-calc-params{fill:#bfd1d9;font:650 8.4px ui-monospace,monospace}.plant-calc-value{fill:#eff8fb;font:700 9px ui-monospace,monospace}.loop-graphic.zoomed .zoom-detail{max-height:260px}[data-gain-off]{display:none!important}
+.zoomed .tick-trace{grid-auto-rows:8.75rem}
+.zoomed .trace-cell{overflow-y:auto;scrollbar-gutter:stable}
+.trace-cell #traceVelocityNext,.trace-cell #traceNext{font-variant-numeric:tabular-nums}
+</style>
+<main><div class="label">INTERACTIVE LAB</div><h1>PID Arcade</h1><p class="intro">Tune the gains and watch the robot, graph and feedback loop together.</p>
+<nav class="tabs" aria-label="Demo versions"><button data-mode="0">1. Joint Snap</button><button data-mode="1">2. Dock Dash</button><button data-mode="2">3. Payload Hold</button></nav>
+<section class="shell" id="arcadeShell"><div class="mode-heading"><h2 id="title"></h2><label class="hud-toggle"><input id="showHud" type="checkbox" checked> Show readings</label></div><p id="mission" class="intro"></p><div class="top">
+<div class="screen" id="simulationScreen"><div class="label">SIMULATION</div><div class="scene-body"><div class="scene-stage"><canvas id="scene" width="630" height="315" role="img" aria-label="Animated simulated robot"></canvas><div id="sceneHud" class="scene-hud" aria-label="Current simulation readings"><span id="hudActualLabel">Actual<b id="hudActual">—</b></span><span class="hud-pair"><span class="hud-target">Target<b id="hudTarget">—</b></span><span id="hudVelocityLabel" class="hud-velocity">Sensed angular velocity<b id="hudVelocity">—</b></span></span></div></div><aside class="legend under-scene-key" aria-label="Simulation legend"><span class="signal-pos"><i class="key-line key-actual"></i><span id="keyActual">Actual angle arc</span></span><span class="signal-target"><i class="key-line key-target"></i><span id="keyTarget">Target angle</span></span></aside></div></div>
+<div class="screen"><div class="label">RESPONSE OVER TIME</div><canvas id="chart" width="630" height="315" role="img" aria-label="Scrolling target and actual position graph; latest plotted point is y next"></canvas><p class="legend chart-live" aria-label="Current response sample"><span class="signal-pos">● y_next <b id="chartActual">—</b></span><span class="signal-target">┄ Target r <b id="chartTarget">—</b></span><span class="signal-v">v <b id="chartVelocity">—</b></span></p></div>
+</div><details class="loop" open><summary>Closed-loop control diagram</summary><button type="button" class="zoom-button" id="loopZoom" aria-pressed="false" aria-controls="loopGraphic">Zoom in</button><div class="loop-graphic" id="loopGraphic"><svg id="loopSvg" class="control-map" viewBox="0 -15 730 166" role="img" aria-labelledby="loopTitle loopDesc"><title id="loopTitle">Live PID control and sensor feedback</title><desc id="loopDesc">Target enters the plus side of a summing junction. The sensor returns measured position to the minus side. Error flows through PID and the actuator to the robot. The sensor also returns measured velocity to the derivative term.</desc>
+<defs><marker id="forwardArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9debcc"/></marker><marker id="feedbackArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--signal-position)"/></marker><marker id="termArrowP" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--signal-error)"/></marker><marker id="termArrowI" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--signal-integral)"/></marker><marker id="termArrowD" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--signal-velocity)"/></marker><marker id="targetArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--signal-target)"/></marker><marker id="commandArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--signal-command)"/></marker></defs>
+<g class="forward" marker-end="url(#forwardArrow)"><path d="M103 48H124" class="wire-target" marker-end="url(#targetArrow)" stroke-dasharray="4 3"/><path d="M159 48H197"/><path d="M351 48H369" class="wire-u" marker-end="url(#commandArrow)"/><path d="M497 48H532" class="wire-u" marker-end="url(#commandArrow)"/></g>
+<g class="return" marker-end="url(#feedbackArrow)"><path d="M671 48H700V117H555"/><path d="M390 117H141V66"/></g>
+<g fill="none" stroke-width="2"><path class="term-p" data-pid="p" id="pidSmallWireP" d="M197 48V29H215" marker-end="url(#termArrowP)"/><path class="term-i" data-pid="i" id="pidSmallWireI" d="M197 48V53H215" marker-end="url(#termArrowI)"/><path class="term-d" data-pid="d" id="pidSmallWireD" d="M390 104H197V77H215" stroke-dasharray="4 4" marker-end="url(#termArrowD)"/></g><rect class="ctrl" x="8" y="26" width="95" height="44" rx="8"/><path d="M141 22V30" stroke="#678a98" stroke-width="1.2"/><rect class="error-chip" x="91" y="-11" width="100" height="33" rx="7"/><text class="error-title" x="141" y="1" text-anchor="middle">Error e = r − y</text><text class="error-number" x="141" y="16" text-anchor="middle" id="loopError">—</text><circle class="sum" cx="141" cy="48" r="17"/><rect class="ctrl" id="pidBoxSmall" x="215" y="18" width="136" height="74" rx="8"/><path id="pidDividerSmall" d="M325 23V86" stroke="#507781"/><text x="338" y="57" text-anchor="middle" class="ctrl-label">Σ</text><text x="276" y="59" text-anchor="middle" class="ctrl-value" id="pidOffSmall" data-gain-off>All gains 0</text><rect class="ctrl" x="369" y="26" width="128" height="47" rx="8"/><rect class="ctrl" x="532" y="26" width="139" height="47" rx="8"/><rect class="sense" x="390" y="94" width="165" height="46" rx="8"/>
+<g text-anchor="middle" class="ctrl-label"><text x="55" y="43" class="signal-target">Target r</text><text x="141" y="53">Σ</text><text x="280" y="12">PID controller</text><text x="433" y="43" class="signal-u">Applied command u</text><text x="601" y="43" class="signal-pos">Robot · y_next</text><text x="472" y="109" class="signal-pos">Sensor · position y</text></g>
+<g text-anchor="middle" class="ctrl-value"><text x="55" y="61" id="loopTarget" class="signal-target">—</text><text x="415" y="14" id="loopRaw" class="signal-u">—</text><text x="433" y="61" id="loopApplied" class="signal-u">—</text><text x="601" y="61" id="loopPosition" class="signal-pos">—</text><text x="472" y="128" id="loopSensed" class="signal-pos">—</text></g>
+<g text-anchor="middle" class="wire-label"><text x="115" y="40">+</text><text x="151" y="85">−</text><text x="207" y="133" class="signal-pos">position y returns to −</text><text x="285" y="100" fill="var(--signal-velocity)">sensed velocity v</text><text x="622" y="109" class="signal-pos">new position y_next</text></g><g class="term-svg"><text fill="var(--signal-error)" x="224" y="34" data-pid="p" id="nodeP">P</text><text fill="var(--signal-integral)" x="224" y="58" data-pid="i" id="nodeI">I</text><text fill="var(--signal-velocity)" x="224" y="82" data-pid="d" id="nodeD">D</text></g></svg><svg class="zoom-detail" viewBox="0 -51 810 269" role="img" aria-label="Magnified PID signal values and wiring">
+<defs>
+<marker id="z-a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#ffc879"/></marker>
+<marker id="z-p" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#65dedc"/></marker>
+<marker id="z-i" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#e5a9fb"/></marker>
+<marker id="z-v" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#a7baff"/></marker>
+<marker id="z-y" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9debcc"/></marker>
+<marker id="z-u" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#e3eaf0"/></marker></defs>
+<g fill="none" stroke-width="2">
+<path d="M92 100H123" stroke="#ffc879" stroke-dasharray="4 3" marker-end="url(#z-a)"/>
+<path id="zErrorTrunk" d="M158 100H203" stroke="#65dedc"/>
+<path data-pid="p" id="pidZoomWireP" d="M203 100V58H265" stroke="#65dedc" marker-end="url(#z-p)"/>
+<path data-pid="i" id="pidZoomWireI" d="M203 100H265" stroke="#e5a9fb" marker-end="url(#z-i)"/>
+<path data-pid="d" id="pidZoomWireD" d="M489 187H217V139H265" stroke="#a7baff" stroke-dasharray="4 4" marker-end="url(#z-v)"/>
+<path d="M428 100H491" stroke="#e3eaf0" marker-end="url(#z-u)"/><path d="M595 100H655" stroke="#e3eaf0" marker-end="url(#z-u)"/>
+<path d="M746 100H787V187H610" stroke="#9debcc" marker-end="url(#z-y)"/><path d="M489 199H140V117" stroke="#9debcc" marker-end="url(#z-y)"/>
+</g>
+<rect class="ctrl" x="10" y="78" width="82" height="44" rx="7"/><circle class="sum" cx="140" cy="100" r="17"/>
+<rect class="ctrl" id="pidBoxZoom" x="265" y="36" width="163" height="121" rx="7"/>
+<rect class="ctrl limit-block" id="zActuatorBlock" x="491" y="69" width="104" height="70" rx="7"/><path d="M700 18V69" stroke="#517485" stroke-width="1" stroke-dasharray="3 4"/><rect class="plant-calc-box" x="475" y="-47" width="322" height="65" rx="7"/><text class="plant-calc-title" x="485" y="-32">Robot acceleration · a = (u − b·v − load) / M</text><text class="plant-calc-params" x="485" y="-17" id="tracePlantParams">—</text><text class="plant-calc-value" x="485" y="2" id="traceAcceleration">—</text><rect class="ctrl" x="655" y="72" width="91" height="62" rx="7"/><rect class="sense" x="489" y="169" width="121" height="42" rx="7"/>
+<g text-anchor="middle" class="ctrl-label"><text x="51" y="104">Target r</text><text x="140" y="105">Σ</text><text x="347" y="29">PID controller</text><text x="543" y="84">Actuator limit</text><text x="700" y="86">Robot</text><text x="700" y="103" class="limit-text" id="zRobotV">—</text><text x="700" y="120" class="limit-text" id="zRobotY">—</text><text x="549" y="194">Sensor</text></g>
+<g text-anchor="middle" class="zoom-wire">
+<text class="signal-target" x="103" y="71" id="zTarget">—</text><text class="signal-target" x="115" y="92">+</text>
+<text class="signal-e" x="183" y="74" id="zError">—</text><text class="term-i" x="234" y="93" data-pid="i" id="zAccumInput">—</text><text class="signal-v" x="251" y="152" text-anchor="end" data-pid="d" id="zVelBranch">—</text>
+<text class="signal-u" x="460" y="65" id="zRaw">—</text><text class="signal-u" x="621" y="65" id="zApplied">—</text><text class="limit-text" x="543" y="99" id="zLimitMin">—</text><text class="limit-text" x="543" y="111" id="zLimitMax">—</text><text class="limit-status" x="543" y="128" id="zLimitStatus">—</text><text class="limit-text" x="543" y="150">u = clamp(u_raw, −L, +L)</text>
+<text class="signal-pos" x="697" y="178" id="zNext">—</text><text class="signal-v" x="697" y="204" id="zVelocityNextArrow">—</text><text class="signal-pos" x="280" y="213" id="zSensed">—</text><text class="signal-pos" x="150" y="132">−</text>
+</g>
+<text x="347" y="102" text-anchor="middle" class="ctrl-value" id="pidOffZoom" data-gain-off>All gains 0 · u_raw = 0</text>
+<g class="zoom-wire">
+<text id="pidZoomTitleP" data-pid="p" class="signal-e" x="275" y="51">P = K<tspan baseline-shift="sub" font-size="8">p</tspan> × e</text>
+<text class="signal-e pid-math" x="275" y="68" data-pid="p" id="zPMath">—</text>
+<text id="pidZoomTitleI" data-pid="i" class="term-i" x="275" y="91">I = K<tspan baseline-shift="sub" font-size="8">i</tspan> × S</text>
+<text class="term-i pid-math" x="275" y="108" data-pid="i" id="zIMath">—</text>
+<text id="pidZoomTitleD" data-pid="d" class="signal-v" x="275" y="130">D = −K<tspan baseline-shift="sub" font-size="8">d</tspan> × v</text>
+<text class="signal-v pid-math" x="275" y="147" data-pid="d" id="zDMath">—</text>
+</g>
+</svg><div class="tick-trace" aria-label="Calculation trace for the selected simulation tick"><div class="trace-cell"><strong>1 · Inputs</strong><span id="traceInputs"></span><code class="signal-e" id="traceError"></code></div><div class="trace-cell"><strong>2 · PID</strong><code id="tracePID"></code><span id="traceIntegral"></span></div><div class="trace-cell"><strong>3 · Apply + feedback</strong><code class="signal-u" id="traceCommand"></code><span class="signal-v" id="traceVelocityNext"></span><span class="signal-pos" id="traceNext"></span></div></div></div><p class="signal-key"><span class="signal-pos">● Actual / sensed position</span><span class="signal-target">┄ Target</span><span class="signal-v">┄ Sensed velocity</span><span class="signal-e">● Error / P</span><span class="term-i">● Accumulated error / I</span></p><p class="loop-arrow" id="loopFeedback"></p></details><details class="equation"><summary>Live Equation <span>(for nerds)</span></summary><div class="label equation-step">SIMULATION TICK · Δt = 0.010 s</div><p id="eqError"></p><div id="eqTerms" class="term-cards"></div><p><code id="eqOut"></code></p><small>Only terms with a nonzero gain are shown. Display values are rounded to three decimal places.</small></details><div class="panel"><div class="label">TUNING & PLAYBACK</div><div class="presets" aria-label="PID presets"><button data-preset="0">Slow</button><button data-preset="1">Overshoot</button><button data-preset="2">Balanced</button></div>
+<div class="sliders"><label>Kp <output id="op"></output><input aria-label="Proportional gain Kp" id="p" type="range" min="0" max="20" step=".1"></label><label>Ki <output id="oi"></output><input aria-label="Integral gain Ki" id="i" type="range" min="0" max="9" step=".1"></label><label>Kd <output id="od"></output><input aria-label="Derivative gain Kd" id="d" type="range" min="0" max="12" step=".1"></label></div>
+<label class="duration-control target-control" for="targetValue"><span>Target <output id="targetDisplay" for="targetValue">1.047</output> <span id="targetUnit">rad</span></span><input id="targetValue" type="range" min="0.1" max="2.6" step="0.001" value="1.047" aria-label="Target angle in radians"></label><label class="duration-control" for="duration">Run time <span><input id="duration" type="number" min="1" max="60" step="1" value="6" inputmode="numeric"> s</span></label><div class="actions"><div class="run-group" id="runGroup"><button id="run">Run challenge</button><button id="stepNext" hidden>Next step</button></div><div class="aux-actions"><button id="reset">Reset run</button><button id="firstStep" type="button">First Step</button></div></div><div class="score" aria-label="Run metrics"><b id="time">0.000 s</b><b id="error">Error: —</b><b id="peak">Overshoot: —</b><b id="best">Best: —</b></div><p id="result" class="result" role="status">Choose a preset, then run.</p></div></section><p class="foot">Learning demo: simplified simulated plants, bounded actuator and integral, derivative on measured velocity. These gains are not commands or recommendations for real hardware.</p></main>
+<script>
+const models=[
+ {name:'Joint Snap',mission:'Move the elbow to 60° quickly. Overshoot costs points.',mass:1,damp:.34,target:Math.PI/3,limit:16,dist:0,unit:'°',scale:180/Math.PI,gains:[[1,0,2.6],[11,0,.15],[10,.2,6.1]]},
+ {name:'Dock Dash',mission:'Stop the warehouse AMR at the 3 m dock. Going past the line costs points.',mass:1.8,damp:.7,target:3,limit:13,dist:0,unit:' m',scale:1,gains:[[1.1,0,3.8],[12,0,.35],[7.5,.2,7.1]]},
+ {name:'Payload Hold',mission:'Hold the arm at 45°. A steady load is applied at 3 s on runs longer than 3 s; tune to recover.',mass:1.45,damp:.55,target:Math.PI/4,limit:13,dist:2.2,unit:'°',scale:180/Math.PI,gains:[[2,0,3.2],[12,.2,.25],[20,1.5,9]]}
+];
+const dt=.01, graphWindowSeconds=6;
+const targetLimits=[{min:.1,max:2.6,unit:'rad'},{min:.25,max:4.4,unit:'m'},{min:.1,max:2.6,unit:'rad'}];
+const bestKey=(mode,seconds)=>mode+':'+seconds+':'+models[mode].target.toFixed(3);
+function simulate(m,g,steps=600) {
+ let x=0,v=0,sum=0;const samples=[0], terms=[{x:0,v:0,e:m.target,sum:0,p:g[0]*m.target,i:0,d:0,raw:g[0]*m.target,u:Math.min(m.limit,g[0]*m.target)}];let loss=0,over=0;
+ for(let k=1;k<=steps;k++){
+  const e=m.target-x;sum=Math.max(-1.5,Math.min(1.5,sum+e*dt));
+  const p=g[0]*e,i=g[1]*sum,d=-g[2]*v,raw=p+i+d,u=Math.max(-m.limit,Math.min(m.limit,raw));terms.push({x,v,e,sum,p,i,d,raw,u});
+  const load=k>300?m.dist:0;v+=(u-m.damp*v-load)/m.mass*dt;x+=v*dt;samples.push(x);
+  loss+=Math.abs(m.target-x)/m.target/steps;over=Math.max(over,(x-m.target)/m.target,0);
+ }
+ const final=Math.abs(m.target-x)/m.target;
+ return {samples,terms,over,score:Math.max(0,Math.round(100-72*loss-85*over-95*final))};
+}
+const $=id=>document.getElementById(id), c=$('scene').getContext('2d'), g=$('chart').getContext('2d');
+let mode=0,table,at=0,raf=0,running=false,elapsed=0,lastFrame=null,runSeconds=6,totalSteps=600;const best=new Map(),gains=['p','i','d'];
+const fmt3=n=>(Math.abs(n)<.0005?0:n).toFixed(3);
+const asUnit=(n,m)=>fmt3(n*m.scale)+m.unit;
+function stroke(ctx,points,color,w=3,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.lineWidth=w;ctx.strokeStyle=color;points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();ctx.setLineDash([]);}
+function txt(ctx,s,x,y,color='#b7cad4',font='21px system-ui'){ctx.fillStyle=color;ctx.font=font;ctx.fillText(s,x,y);}
+function ball(ctx,x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function plane(ctx){ctx.clearRect(0,0,630,315);for(let i=30;i<630;i+=40)stroke(ctx,[[i,10],[i,295]],'#1b2e3c',1);for(let i=15;i<300;i+=35)stroke(ctx,[[25,i],[605,i]],'#1b2e3c',1);}
+const paint=name=>getComputedStyle(document.documentElement).getPropertyValue('--signal-'+name).trim();
+let displayedPidTerms;
+function layoutPid(active){
+ const key=active.join('');
+ if(key===displayedPidTerms)return;
+ displayedPidTerms=key;
+ const attr=(id,k,v)=>$(id).setAttribute(k,String(v));
+ const box=(id,center,height)=>{attr(id,'y',center-height/2);attr(id,'height',height);};
+ const smallHeight=Math.max(28,active.length*24+2),zoomHeight=Math.max(39,active.length*40+1);
+ box('pidBoxSmall',55,smallHeight);box('pidBoxZoom',97,zoomHeight);
+ attr('pidDividerSmall','d','M325 '+(59-smallHeight/2)+'V'+(51+smallHeight/2));
+ active.forEach((k,i)=>{
+  const sm=53+(i-(active.length-1)/2)*24, z=98+(i-(active.length-1)/2)*40;
+  attr('node'+k,'y',sm+5);
+  attr('pidSmallWire'+k,'d',k==='D'?'M390 104H197V'+sm+'H215':'M197 48V'+sm+'H215');
+  attr('pidZoomTitle'+k,'y',z-7);attr('z'+k+'Math','y',z+10);
+  attr('pidZoomWire'+k,'d',k==='D'?'M489 187H217V'+z+'H265':'M203 100V'+z+'H265');
+  if(k==='I')attr('zAccumInput','y',z-7);
+  if(k==='D')attr('zVelBranch','y',z+13);
+ });
+}
+function draw(){
+ const m=models[mode],x=table.samples[at],t=table.terms[at], fmt=fmt3, unit=mode===1?' m':' rad', pos=n=>fmt(n)+unit, applied=fmt(t.u)+(Math.abs(t.raw-t.u)>1e-8?' (limited)':'')+(at?'':' (preview)');
+ const [kp,ki,kd]=gains.map(a=>Number($(a).value));
+ const enabled={p:kp!==0,i:ki!==0,d:kd!==0}, activeTerms=['P','I','D'].filter(k=>enabled[k.toLowerCase()]), rawFormula=activeTerms.join(' + ')||'0';
+ layoutPid(activeTerms);
+ $('zErrorTrunk').toggleAttribute('data-gain-off',!enabled.p&&!enabled.i);
+ document.querySelectorAll('[data-pid]').forEach(el=>el.toggleAttribute('data-gain-off',!enabled[el.dataset.pid]));
+ ['pidOffSmall','pidOffZoom'].forEach(id=>$(id).toggleAttribute('data-gain-off',activeTerms.length!==0));
+ const showHud=$('showHud').checked;
+ $('sceneHud').hidden=!showHud;
+ $('keyActual').textContent=mode===1?'Actual position':'Actual angle arc';
+ $('hudActualLabel').hidden=mode!==1;
+ $('keyTarget').textContent=mode===1?'Dock target':'Target angle';
+ // All velocity readouts use the pre-update sensor sample consumed by D.
+ const nowVelocity=t.v, sensedVelocity=fmt(t.v)+unit+'/s';
+ $('hudActualLabel').firstChild.nodeValue=mode===1?'Position':'Angle';
+ $('hudVelocityLabel').firstChild.nodeValue=mode===1?'Sensed velocity':'Sensed angular velocity';
+ $('hudActual').textContent=pos(x);$('hudTarget').textContent=pos(m.target);
+ $('hudVelocity').textContent=sensedVelocity;
+ $('loopTarget').textContent=pos(m.target);
+ $('loopError').textContent=pos(t.e);
+ $('loopRaw').textContent='u_raw '+fmt(t.raw);
+ $('nodeP').textContent='P · e '+fmt(t.e);
+ $('nodeI').textContent='I · ∑eΔt '+fmt(t.sum);
+ $('nodeD').textContent='D · v '+fmt(t.v);
+ $('loopApplied').textContent=fmt(t.u)+(Math.abs(t.raw)>m.limit?' · limit':'');
+ $('loopPosition').textContent=pos(x);
+ $('chartActual').textContent=pos(x);
+ $('chartTarget').textContent=pos(m.target);
+ $('chartVelocity').textContent=sensedVelocity;
+ $('loopSensed').textContent=pos(t.x);
+ const zoomValues={zTarget:'r '+pos(m.target),zError:'e '+pos(t.e),zAccumInput:'ΔS '+fmt(at?t.e*dt:0),zVelBranch:'v '+sensedVelocity,zRaw:'u_raw '+fmt(t.raw),zApplied:'u '+fmt(t.u),zLimitMin:'Min −'+fmt(m.limit),zLimitMax:'Max +'+fmt(m.limit),zLimitStatus:t.raw>m.limit?'Clipped high':t.raw< -m.limit?'Clipped low':'Pass-through',zNext:'y_next '+pos(x),zVelocityNextArrow:at?'v_next '+fmt(t.v+((t.u-m.damp*t.v-(at>300?m.dist:0))/m.mass)*dt)+unit+'/s':'v_next —',zRobotV:at?'v_next '+fmt(t.v+((t.u-m.damp*t.v-(at>300?m.dist:0))/m.mass)*dt):'v_next —',zRobotY:at?'y_next '+fmt(x):'y_next —',zSensed:'y '+pos(t.x)+' to − input',zPMath:fmt(kp)+' × ('+fmt(t.e)+') = '+fmt(t.p),zIMath:fmt(ki)+' × ('+fmt(t.sum)+') = '+fmt(t.i),zDMath:'−'+fmt(kd)+' × ('+fmt(t.v)+') = '+fmt(t.d)};
+ for(const [key,val] of Object.entries(zoomValues))$(key).textContent=val;
+ $('zActuatorBlock').classList.toggle('is-clipped',Math.abs(t.raw)>m.limit);
+ $('zLimitStatus').classList.toggle('is-clipped',Math.abs(t.raw)>m.limit);
+ if(detailZoom){
+  const prevS=at?table.terms[at-1].sum:0;
+  const load=at>300?m.dist:0, accel=(t.u-m.damp*t.v-load)/m.mass, vNext=t.v+accel*dt;
+  const pnum=fmt3, stepText=fmt3(dt), inertia=mode===1?'mass M':'inertia M';
+  $('tracePlantParams').textContent='Damping b = '+pnum(m.damp)+' · '+inertia+' = '+pnum(m.mass)+' · load = '+pnum(load)+' · Δt = '+stepText+' s';
+  $('traceAcceleration').textContent=at?'a = ('+pnum(t.u)+' − '+pnum(m.damp)+' × ('+pnum(t.v)+') − '+pnum(load)+') / '+pnum(m.mass)+' ≈ '+pnum(accel)+unit+'/s²':'a = (u − b·v − load) / M · press First Step';
+  // Reuse the printed velocity result as the next-position operand.
+  const nextVNumber=pnum(vNext), nextVText=nextVNumber+unit+'/s';
+  $('traceVelocityNext').textContent=at?(mode===1?'Next velocity v_next = ':'Next angular velocity v_next = ')+pnum(t.v)+' + ('+pnum(accel)+') × '+stepText+' s ≈ '+nextVText:'';
+  $('traceInputs').textContent='Slider r: '+pos(m.target)+' · Sensor y: '+pos(t.x)+', v: '+sensedVelocity;
+  $('traceError').textContent='e = r − y = '+fmt(m.target)+' − ('+fmt(t.x)+') = '+pos(t.e);
+  const pids=[['signal-e','P '+fmt(t.p)],['term-i','I '+fmt(t.i)],['signal-v','D '+fmt(t.d)]].filter((_,i)=>enabled[gains[i]]);
+  if(!pids.length)$('tracePID').textContent='All gains 0 · u_raw = 0'; else $('tracePID').replaceChildren('u_raw = ',...pids.flatMap(([cl,val],i)=>{const q=document.createElement('span');q.className=cl;q.textContent=val;return i?[' + ',q]:[q];}), ' = '+fmt(t.raw));
+  $('traceIntegral').hidden=!enabled.i;
+  $('traceIntegral').textContent=at?'Accumulator S: '+fmt(prevS)+' + e·Δt → '+fmt(t.sum)+(Math.abs(prevS+t.e*dt-t.sum)>1e-7?' (limited)':''):'Accumulator starts at S = 0.';
+  $('traceCommand').textContent='u = clamp('+fmt(t.raw)+', ±'+fmt(m.limit)+') = '+applied;
+  if(at){
+   const vOperand=document.createElement('span');
+   vOperand.className='signal-v';
+   vOperand.id='traceVelocityOperand';
+   vOperand.textContent=nextVNumber;
+   vOperand.title='v_next = '+nextVText;
+   $('traceNext').replaceChildren(mode===1?'Next position y_next = ':'Next angle y_next = ',pnum(t.x)+unit+' + (',vOperand,') × '+stepText+' s ≈ '+pnum(x)+unit+' → next sensor y');
+  }else $('traceNext').textContent='First Step applies u for Δt = '+stepText+' s.';
+ }
+ $('loopSvg').classList.toggle('active',running);
+ $('loopFeedback').textContent='↶ Sensor feeds y = '+pos(t.x)+' back to −. '+(enabled.d?'Sensed velocity v = '+sensedVelocity+' feeds D. ':'')+'Next tick reads y_next = '+pos(x)+'.';
+ 
+ const signal=(name,value)=>{const el=document.createElement('span');el.className=name;el.textContent=value;return el;};
+ $('eqError').replaceChildren(signal('signal-e','Error e'), ' = ',signal('signal-target','Target r ('+pos(m.target)+')'),' − ',signal('signal-pos','Sensed position y ('+pos(t.x)+')'),' = ',signal('signal-e',pos(t.e)));
+ const prev=at?table.terms[at-1].sum:0;
+ const clipped=at&&Math.abs(prev+t.e*dt-t.sum)>.000001?' (clamped)':'';
+ const paths=[
+  ['p','P · Target minus position','e = r − y = '+pos(t.e),'P = Kp × e = '+fmt(kp)+' × '+fmt(t.e)+' = '+fmt(t.p)],
+  ['i','I · Accumulate the error','Previous S '+fmt(prev)+(at?' + e × Δt → ':' → ')+'S '+fmt(t.sum)+clipped,'I = Ki × S = '+fmt(ki)+' × '+fmt(t.sum)+' = '+fmt(t.i)],
+  ['d','D · Read sensor velocity','v = '+sensedVelocity,'D = −Kd × v = −'+fmt(kd)+' × ('+fmt(t.v)+') = '+fmt(t.d)]
+ ];
+ $('eqTerms').replaceChildren(...paths.filter(([id])=>enabled[id]).map(([id,title,source,math])=>{const group=document.createElement('div');group.className='term-card term-'+id;for(const [tag,value] of [['strong',title],['span',source],['code',math]]){const el=document.createElement(tag);el.textContent=value;group.appendChild(el);}return group;}));
+ $('eqOut').textContent='PID output u_raw = '+rawFormula+(activeTerms.length?' = '+fmt(t.raw):'')+' → Applied command u = '+applied;
+ const actual=paint('position'),target=paint('target'),velColor=paint('velocity');
+ plane(c);plane(g);
+ if(mode===1){
+  const xx=v=>Math.max(49,Math.min(573,59+v*117)), x0=xx(x), x1=xx(m.target);
+  stroke(c,[[40,223],[596,223]],'#77909d',3);stroke(c,[[x1,67],[x1,235]],target,3,[8,7]);
+  c.fillStyle=actual;c.fillRect(x0-35,150,70,52);ball(c,x0-25,207,14,'#436076');ball(c,x0+25,207,14,'#436076');txt(c,'DOCK',x1-26,58,target);
+  if(showHud&&Math.abs(nowVelocity)>.015){
+   const dx=Math.sign(nowVelocity), tip=Math.min(590,Math.max(40,x0+dx*Math.min(54,20+Math.abs(nowVelocity)*9)));
+   if(Math.abs(tip-x0)>10){
+    stroke(c,[[x0,128],[tip,128]],velColor,4);stroke(c,[[tip-dx*9,121],[tip,128],[tip-dx*9,135]],velColor,3);
+   }
+  }
+ }else{
+  const root=[245,213],end=q=>[root[0]+180*Math.cos(q),root[1]-180*Math.sin(q)], tip=end(x);
+  stroke(c,[[227,275],root],'#496778',15);stroke(c,[root,end(m.target)],target,4,[10,8]);stroke(c,[root,tip],actual,18);ball(c,...root,15,'#b9d6e0');ball(c,...tip,9,actual);
+  if(mode===2&&at>300){c.fillStyle='#ffb376';c.fillRect(tip[0]-15,tip[1]+11,30,30);txt(c,'LOAD APPLIED',405,277,target);}
+  if(showHud){c.beginPath();c.strokeStyle=actual;c.lineWidth=3;c.arc(root[0],root[1],49,0,-Math.max(-3,Math.min(3,x)),x>=0);c.stroke();
+  stroke(c,[root,[root[0]+62,root[1]]],'#718392',2,[4,4]);
+  }
+ }
+ const lo=Math.min(-.22*m.target,...table.samples),hi=Math.max(1.3*m.target,...table.samples), y=n=>250-201*(n-lo)/(hi-lo), windowSteps=Math.min(totalSteps,Math.round(graphWindowSeconds/dt)), leftStep=Math.max(0,at-windowSteps), rightStep=leftStep+windowSteps, gx=k=>55+540*(k-leftStep)/windowSteps;
+ stroke(g,[[55,40],[55,250],[595,250]],'#526c7b',2);
+ stroke(g,[[55,y(m.target)],[595,y(m.target)]],target,3,[8,5]);txt(g,pos(m.target),67,Math.max(24,y(m.target)-9),target);
+ if(mode===2&&leftStep<=300&&300<=rightStep){stroke(g,[[gx(300),43],[gx(300),250]],'#688192',1,[5,6]);txt(g,'load',Math.min(gx(300)+6,546),235);}
+ const pts=[];for(let k=leftStep;k<=at;k+=2)pts.push([gx(k),y(table.samples[k])]);if((at-leftStep)%2)pts.push([gx(at),y(table.samples[at])]);if(pts.length)stroke(g,pts,actual);
+ ball(g,gx(at),y(x),6,actual);const tick=k=>fmt3(k*dt)+' s';txt(g,tick(leftStep),48,282);txt(g,tick((leftStep+rightStep)/2),294,282);txt(g,tick(rightStep),548,282);
+ $('time').textContent=fmt3(at*dt)+' s';
+ $('error').textContent='Error: '+asUnit(Math.abs(m.target-x),m);
+ const shown=Math.max(0,...table.samples.slice(0,at+1).map(v=>100*(v-m.target)/m.target));
+ $('peak').textContent='Overshoot: '+fmt3(shown)+'%';$('best').textContent='Best: '+(best.get(bestKey(mode,runSeconds))||'—');
+}
+function stop(){cancelAnimationFrame(raf);running=false;lastFrame=null;$('duration').disabled=false;$('targetValue').disabled=false;}
+function split(on){$('stepNext').hidden=!on;$('runGroup').classList.toggle('split',on);}
+function compute(){stop();split(false);at=0;elapsed=0;$('firstStep').hidden=false;$('run').textContent='Run challenge';const vals=gains.map(a=>Number($(a).value));gains.forEach((a,i)=>$('o'+a).value=fmt3(vals[i]));const requested=Number($('duration').value);runSeconds=Number.isFinite(requested)&&requested>0?Math.max(1,Math.min(60,Math.round(requested))):6;$('duration').value=runSeconds;totalSteps=Math.round(runSeconds/dt);table=simulate(models[mode],vals,totalSteps);draw();$('result').textContent='Ready. Run the challenge to see your score.';}
+function setPreset(q){gains.forEach((a,i)=>$(a).value=models[mode].gains[q][i]);document.querySelectorAll('[data-preset]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===q)));compute();}
+function select(n){mode=n;const limit=targetLimits[mode];$('targetValue').min=limit.min;$('targetValue').max=limit.max;$('targetValue').value=models[mode].target.toFixed(3);$('targetDisplay').value=models[mode].target.toFixed(3);$('targetValue').setAttribute('aria-label',mode===1?'Target distance in meters':'Target angle in radians');$('targetUnit').textContent=limit.unit;$('title').textContent=models[mode].name;$('mission').textContent=models[mode].mission;document.querySelectorAll('[data-mode]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));setPreset(2);}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>select(+b.dataset.mode));document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>setPreset(+b.dataset.preset));
+gains.forEach(a=>$(a).oninput=()=>{document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));compute();});
+$('reset').onclick=compute;$('duration').onchange=compute;
+$('targetValue').oninput=()=>{const m=models[mode],limit=targetLimits[mode],raw=Number($('targetValue').value);if($('targetValue').value!==''&&Number.isFinite(raw))m.target=Math.round(Math.max(limit.min,Math.min(limit.max,raw))*1000)/1000;$('targetValue').value=m.target.toFixed(3);$('targetDisplay').value=m.target.toFixed(3);compute();};
+$('showHud').onchange=draw;
+function finish(){
+ const key=bestKey(mode,runSeconds);best.set(key,Math.max(best.get(key)||0,table.score));stop();split(false);$('run').textContent='Run again';
+ $('result').textContent='Score '+table.score+'/100 · '+(table.score>=[85,80,75][mode]?'Challenge passed.':'Tune the gains and try again.');
+}
+$('firstStep').onclick=()=>{
+ if(running||at!==0||$('firstStep').hidden)return;
+ at=1;elapsed=dt*1000;split(true);$('firstStep').hidden=true;$('run').textContent='Resume';
+ $('result').textContent='First tick complete: paused at 0.010 s. Use Next step or Resume.';draw();
+};
+$('stepNext').onclick=()=>{
+ if(running||$('stepNext').hidden||at>=totalSteps)return;
+ at++; elapsed=at*10;
+ if(at===totalSteps)finish();
+ else $('result').textContent='Paused at '+fmt3(at*dt)+' s. Next step advances 0.010 s.';
+ draw();
+};
+$('run').onclick=()=>{
+ if(running){
+  stop(); $('loopSvg').classList.remove('active'); split(true); $('run').textContent='Resume'; $('result').textContent='Paused at '+fmt3(at*dt)+' s. Resume from this point.';return;
+ }
+ const resume=elapsed>0&&at<totalSteps;
+ if(!resume)compute();
+ running=true;$('firstStep').hidden=true;$('duration').disabled=true;$('targetValue').disabled=true;split(false);lastFrame=null;$('run').textContent='Pause';$('result').textContent='Timing the run…';
+ const frame=t=>{
+  if(!running)return;
+  if(lastFrame!==null)elapsed+=t-lastFrame;
+  lastFrame=t;
+  at=Math.min(totalSteps,Math.floor(elapsed/10));
+  if(at===totalSteps)finish();
+  draw();if(running)raf=requestAnimationFrame(frame);
+ };
+ raf=requestAnimationFrame(frame);
+};
+let detailZoom=false;
+$('loopZoom').onclick=()=>{detailZoom=!detailZoom;$('loopGraphic').classList.toggle('zoomed',detailZoom);$('loopZoom').setAttribute('aria-pressed',String(detailZoom));$('loopZoom').textContent=detailZoom?'Zoom out':'Zoom in';if(!detailZoom)$('loopGraphic').scrollLeft=0;draw();};
+select(0);
+</script></html>
